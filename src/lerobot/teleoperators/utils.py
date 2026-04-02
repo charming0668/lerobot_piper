@@ -81,6 +81,14 @@ def make_teleoperator_from_config(config: TeleoperatorConfig) -> Teleoperator:
         from .reachy2_teleoperator import Reachy2Teleoperator
 
         return Reachy2Teleoperator(config)
+    elif config.type == "piper_leader":
+        from .piper_leader import PiperLeader
+
+        return PiperLeader(config)
+    elif config.type == "bi_piper_leader":
+        from .bi_piper_leader import BiPiperLeader
+
+        return BiPiperLeader(config)
     else:
         try:
             return cast(Teleoperator, make_device_from_device_class(config))
