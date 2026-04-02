@@ -90,3 +90,5 @@ lerobot-record \
   --dataset.single_task="Your task description" \
   --policy.path=${HF_USER}/act_policy
 ```
+
+If you want to decide when each evaluation episode starts, add `--dataset.manual_reset=true` to pause between episodes and press Enter when the environment is ready.

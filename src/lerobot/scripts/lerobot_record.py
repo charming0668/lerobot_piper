@@ -149,6 +149,8 @@ class DatasetRecordConfig:
     episode_time_s: int | float = 60
     # Number of seconds for resetting the environment after each episode.
     reset_time_s: int | float = 60
+    # If True, wait for the user to press Enter between episodes instead of sleeping for reset_time_s.
+    manual_reset: bool = False
     # Number of episodes to record.
     num_episodes: int = 50
     # Encode frames in the dataset into video
@@ -381,6 +383,14 @@ def record_loop(
         timestamp = time.perf_counter() - start_episode_t
 
 
+def wait_for_manual_reset() -> None:
+    """Block until the user confirms the environment has been reset."""
+    try:
+        input("Manual reset mode: reset the environment, then press Enter to start the next episode...")
+    except EOFError as e:
+        raise RuntimeError("manual_reset=True requires an interactive terminal.") from e
+
+
 @parser.wrap()
 def record(cfg: RecordConfig) -> LeRobotDataset:
     init_logging()
@@ -487,19 +497,22 @@ def record(cfg: RecordConfig) -> LeRobotDataset:
                 if not events["stop_recording"] and (
                     (recorded_episodes < cfg.dataset.num_episodes - 1) or events["rerecord_episode"]
                 ):
-                    log_say("Reset the environment", cfg.play_sounds)
-                    record_loop(
-                        robot=robot,
-                        events=events,
-                        fps=cfg.dataset.fps,
-                        teleop_action_processor=teleop_action_processor,
-                        robot_action_processor=robot_action_processor,
-                        robot_observation_processor=robot_observation_processor,
-                        teleop=teleop,
-                        control_time_s=cfg.dataset.reset_time_s,
-                        single_task=cfg.dataset.single_task,
-                        display_data=cfg.display_data,
-                    )
+                    if cfg.dataset.manual_reset:
+                        wait_for_manual_reset()
+                    else:
+                        log_say("Reset the environment", cfg.play_sounds)
+                        record_loop(
+                            robot=robot,
+                            events=events,
+                            fps=cfg.dataset.fps,
+                            teleop_action_processor=teleop_action_processor,
+                            robot_action_processor=robot_action_processor,
+                            robot_observation_processor=robot_observation_processor,
+                            teleop=teleop,
+                            control_time_s=cfg.dataset.reset_time_s,
+                            single_task=cfg.dataset.single_task,
+                            display_data=cfg.display_data,
+                        )
 
                 if events["rerecord_episode"]:
                     log_say("Re-record episode", cfg.play_sounds)

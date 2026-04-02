@@ -351,6 +351,8 @@ Set the flow of data recording using command-line arguments:
   Duration of each data recording episode (default: **60 seconds**).
 - `--dataset.reset_time_s=60`
   Duration for resetting the environment after each episode (default: **60 seconds**).
+- `--dataset.manual_reset=false`
+  If set to `true`, the script waits for you to press Enter between episodes instead of sleeping for `reset_time_s`.
 - `--dataset.num_episodes=50`
   Total number of episodes to record (default: **50**).
 
@@ -361,6 +363,8 @@ Control the data recording flow using keyboard shortcuts:
 - Press **Right Arrow (`→`)**: Early stop the current episode or reset time and move to the next.
 - Press **Left Arrow (`←`)**: Cancel the current episode and re-record it.
 - Press **Escape (`ESC`)**: Immediately stop the session, encode videos, and upload the dataset.
+
+When `--dataset.manual_reset=true`, the script pauses between episodes and waits for you to confirm the environment has been reset before starting the next episode.
 
 #### Tips for gathering data
 
